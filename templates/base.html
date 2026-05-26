@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Task Board{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <header class="site-header" data-testid="site-header">
+    <div class="container header-inner">
+      <a href="/" class="logo" data-testid="logo-link">Task Board</a>
+      <p class="tagline">A demo app for learning automated tests</p>
+    </div>
+  </header>
+
+  <main class="container">
+    {% if error %}
+    <div class="alert alert-error" role="alert" data-testid="flash-error">{{ error }}</div>
+    {% endif %}
+    {% if success %}
+    <div class="alert alert-success" role="alert" data-testid="flash-success">{{ success }}</div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>API docs: <a href="/docs" data-testid="api-docs-link">/docs</a></span>
+      <span>Health: <a href="/health" data-testid="health-link">/health</a></span>
+    </div>
+  </footer>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

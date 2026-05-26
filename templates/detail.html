@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Task Board — {{ task.title }}{% endblock %}
+
+{% block content %}
+<section class="panel" data-testid="task-detail">
+  <a href="/" class="back-link" data-testid="back-link">← Back to list</a>
+  <h2>Edit task #{{ task.id }}</h2>
+
+  <form action="/tasks/{{ task.id }}/edit" method="post" class="task-form" data-testid="edit-task-form">
+    <label>
+      Title
+      <input type="text" name="title" value="{{ task.title }}" required maxlength="120" data-testid="edit-title-input" />
+    </label>
+    <label>
+      Description
+      <textarea name="description" rows="4" data-testid="edit-description-input">{{ task.description or '' }}</textarea>
+    </label>
+    <label>
+      Priority
+      <select name="priority" data-testid="edit-priority-select">
+        <option value="low" {% if task.priority == 'low' %}selected{% endif %}>Low</option>
+        <option value="medium" {% if task.priority == 'medium' %}selected{% endif %}>Medium</option>
+        <option value="high" {% if task.priority == 'high' %}selected{% endif %}>High</option>
+      </select>
+    </label>
+    <p class="meta" data-testid="task-meta">
+      Status: <strong>{% if task.completed %}Done{% else %}Open{% endif %}</strong>
+      · Created {{ task.created_at.strftime('%Y-%m-%d %H:%M') }}
+      {% if task.completed_at %}
+      · Completed {{ task.completed_at.strftime('%Y-%m-%d %H:%M') }}
+      {% endif %}
+    </p>
+    <button type="submit" class="btn btn-primary" data-testid="save-task-btn">Save changes</button>
+  </form>
+
+  <form action="/tasks/{{ task.id }}/toggle" method="post" class="form-actions secondary-actions">
+    <button type="submit" class="btn btn-secondary" data-testid="detail-toggle-btn">
+      {% if task.completed %}Mark open{% else %}Mark done{% endif %}
+    </button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Task Board — All tasks{% endblock %}
+
+{% block content %}
+<section class="stats-grid" data-testid="stats-section">
+  <article class="stat-card" data-testid="stat-total">
+    <span class="stat-label">Total</span>
+    <strong class="stat-value">{{ stats.total }}</strong>
+  </article>
+  <article class="stat-card" data-testid="stat-open">
+    <span class="stat-label">Open</span>
+    <strong class="stat-value">{{ stats.open }}</strong>
+  </article>
+  <article class="stat-card" data-testid="stat-completed">
+    <span class="stat-label">Done</span>
+    <strong class="stat-value">{{ stats.completed }}</strong>
+  </article>
+  <article class="stat-card highlight" data-testid="stat-high-priority">
+    <span class="stat-label">High priority (open)</span>
+    <strong class="stat-value">{{ stats.high_priority_open }}</strong>
+  </article>
+</section>
+
+<section class="panel" data-testid="create-task-section">
+  <h2>Add a task</h2>
+  <form action="/tasks" method="post" class="task-form" data-testid="create-task-form">
+    <label>
+      Title
+      <input type="text" name="title" required maxlength="120" placeholder="What needs doing?" data-testid="task-title-input" />
+    </label>
+    <label>
+      Description
+      <textarea name="description" rows="2" placeholder="Optional details" data-testid="task-description-input"></textarea>
+    </label>
+    <label>
+      Priority
+      <select name="priority" data-testid="task-priority-select">
+        <option value="low">Low</option>
+        <option value="medium" selected>Medium</option>
+        <option value="high">High</option>
+      </select>
+    </label>
+    <button type="submit" class="btn btn-primary" data-testid="create-task-submit">Create task</button>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Your tasks</h2>
+    <form method="get" class="filters" data-testid="filter-form">
+      <label>
+        Status
+        <select name="status" data-testid="filter-status">
+          <option value="" {% if not filter_status %}selected{% endif %}>All</option>
+          <option value="open" {% if filter_status == 'open' %}selected{% endif %}>Open</option>
+          <option value="done" {% if filter_status == 'done' %}selected{% endif %}>Done</option>
+        </select>
+      </label>
+      <label>
+        Priority
+        <select name="priority" data-testid="filter-priority">
+          <option value="" {% if not filter_priority %}selected{% endif %}>All</option>
+          <option value="low" {% if filter_priority == 'low' %}selected{% endif %}>Low</option>
+          <option value="medium" {% if filter_priority == 'medium' %}selected{% endif %}>Medium</option>
+          <option value="high" {% if filter_priority == 'high' %}selected{% endif %}>High</option>
+        </select>
+      </label>
+      <button type="submit" class="btn btn-secondary" data-testid="filter-submit">Apply</button>
+    </form>
+  </div>
+
+  {% if tasks %}
+  <ul class="task-list" data-testid="task-list">
+    {% for task in tasks %}
+    <li class="task-item {% if task.completed %}is-done{% endif %}" data-testid="task-item" data-task-id="{{ task.id }}">
+      <div class="task-main">
+        <span class="priority-badge priority-{{ task.priority }}" data-testid="task-priority">{{ task.priority }}</span>
+        <a href="/tasks/{{ task.id }}" class="task-title" data-testid="task-title-link">{{ task.title }}</a>
+        {% if task.description %}
+        <p class="task-desc">{{ task.description }}</p>
+        {% endif %}
+      </div>
+      <div class="task-actions">
+        <form action="/tasks/{{ task.id }}/toggle" method="post">
+          <button type="submit" class="btn btn-small" data-testid="toggle-task-btn">
+            {% if task.completed %}Reopen{% else %}Complete{% endif %}
+          </button>
+        </form>
+        <form action="/tasks/{{ task.id }}/delete" method="post" onsubmit="return confirm('Delete this task?');">
+          <button type="submit" class="btn btn-small btn-danger" data-testid="delete-task-btn">Delete</button>
+        </form>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty-state" data-testid="empty-state">No tasks match your filters. Create one above!</p>
+  {% endif %}
+</section>
+{% endblock %}
